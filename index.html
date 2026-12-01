@@ -37,6 +37,13 @@ canvas#cv{width:100%;height:auto}footer{text-align:center;padding:16px;color:#7a
 @keyframes fl{0%{box-shadow:0 0 0 0 #ff8fc7cc}70%{box-shadow:0 0 0 14px #ff8fc700}100%{box-shadow:0 0 0 0 #ff8fc700}}.fl{animation:fl .9s ease 2}
 @keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}.pulse{animation:pl .8s ease infinite}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:#7b4bd8;color:#fff;padding:12px 20px;border-radius:99px;box-shadow:0 6px 20px #0003;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:all .3s;z-index:99}#toast.show{opacity:1;transform:translate(-50%,0)}
+.gm{background:#faf6ff;border-radius:16px;padding:10px 12px;margin:8px 0;font-size:14px}.gmh{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-weight:700;color:#7b4bd8}
+.gmb{height:10px;background:#eee;border-radius:9px;overflow:hidden;margin:6px 0}.gmb i{display:block;height:100%;background:linear-gradient(90deg,#ff8fc7,#9b6cff);transition:width .8s ease}
+.gmr{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:#7a6e8c}.gmr li{padding:2px 0;border-bottom:1px dashed #e3d5ff}
+.pop{display:inline-block;animation:pop .7s ease}@keyframes pop{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+body.q,body.q *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.child .pv{display:none}.rec2 audio{width:100%;margin:2px 0 6px}#rp{margin-top:10px;font-size:14px}#rp h3{margin:10px 0 4px;font-size:16px;color:#7b4bd8}#rp ul{margin:4px 0;padding-left:20px}
+#rpPrint{display:none}@media print{body>*{display:none!important}body>#rpPrint{display:block!important;padding:16px;color:#000}}
 </style></head><body>
 <header><div><h1>启音 AI <span class=t>儿童言语康复平台|Children's Speech Rehab Platform|아동 언어재활 플랫폼</span></h1>
 <p class=t>数字疗法竞赛项目 · 原型|Digital therapeutics competition prototype|디지털 치료제 대회 프로토타입</p></div>
@@ -192,10 +199,10 @@ function renderLv(){var c=LV[cur].c,h="";LV.forEach(function(q,i){if(q.c!=c)retu
 function renderInfo(){var v=LV[cur],C=CAT[v.c];
 var h="<div class=ih><span class=pill>"+C.e+" "+L(C.n)+"</span><span class='pill p2'>"+L(ST[v.st])+"</span><span class='pill p3'>"+L(KN[v.k])+"</span>"+(REC&&REC.l==cur?"<span class='pill p4'>⭐ "+L("AI推荐|AI pick|AI 추천")+"</span>":"")+"</div>";
 h+="<h3 class=lt>"+L(v.n)+"</h3><div class=steps>"+v.s.map(function(s,i){return"<button class='sp"+(i==si?" on":i<si?" ok":"")+"' data-a=step data-i="+i+">"+s.t[LG]+"</button>"}).join("<span class=ar>→</span>")+"</div>";
-h+="<p class=mut>👆 "+L("点击发音块可单独试听|Tap a block to hear it|블록을 누르면 소리를 들을 수 있어요")+"</p>";
-h+="<p><b>💡 "+L("口型提示：|Mouth tip: |입모양 팁: ")+"</b>"+L(TP[v.tp])+"</p>";
-h+="<p><b>🎯 "+L("目标任务：|Goal: |목표 과제: ")+"</b>"+L(SG[v.st])+"</p>";
-h+="<p><b>🔊 "+L("示范内容：|Demo: |시범: ")+"</b>"+v.s.map(function(s){return s.t[LG]}).join(" → ")+"</p>";
+h+="<p class=mut>"+L("点击发音块可单独试听|Tap a block to hear it|블록을 누르면 소리를 들을 수 있어요")+"</p>";
+h+="<p><b>"+L("口型提示：|Mouth tip: |입모양 팁: ")+"</b>"+L(TP[v.tp])+"</p>";
+h+="<p><b>"+L("目标任务：|Goal: |목표 과제: ")+"</b>"+L(SG[v.st])+"</p>";
+h+="<p><b>"+L("示范内容：|Demo: |시범: ")+"</b>"+v.s.map(function(s){return s.t[LG]}).join(" → ")+"</p>";
 h+="<p class=mut>"+L("难度容差 |Tolerance |난이도 허용치 ")+tolL(D.tol)+" · "+L(DOSE[D.dose])+"</p>";
 $("info").innerHTML=h}
 function renderLib(){var c=LV[cur].c,rc=REC?LV[REC.l].c:-1;
@@ -233,7 +240,7 @@ async function loop(){if(!run)return;if($("v").readyState>=2)await fm.send({imag
 function mic(s){var ac=new(window.AudioContext||window.webkitAudioContext)(),a=ac.createAnalyser();if(ac.resume)ac.resume();a.fftSize=512;ac.createMediaStreamSource(s).connect(a);var b=new Uint8Array(512);
 an=function(){a.getByteTimeDomainData(b);var q=0;for(var i=0;i<512;i++){var z=(b[i]-128)/128;q+=z*z}ml=Math.sqrt(q/512)}}
 var LIPS=[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185,78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
-function adv(){var n=LV[cur].s.length;if(si<n-1){si++;renderInfo()}else if(!fdone){fdone=true;$("fin").classList.add("pulse");toast("🎉 "+L("本关口型已全部达标，点击「完成本次训练」记录得分|All mouth shapes reached! Tap Finish to save the score|모든 입모양 달성! ‘훈련 완료’를 눌러 점수를 저장하세요"))}}
+function adv(){var n=LV[cur].s.length;if(si<n-1){si++;renderInfo();window.fbAdv&&fbAdv()}else if(!fdone){fdone=true;window.fbDone&&fbDone();$("fin").classList.add("pulse");toast("🎉 "+L("本关口型已全部达标，点击「完成本次训练」记录得分|All mouth shapes reached! Tap Finish to save the score|모든 입모양 달성! ‘훈련 완료’를 눌러 점수를 저장하세요"))}}
 function res(r){var c=$("ov"),W=c.width=$("v").videoWidth,H=c.height=$("v").videoHeight,x=c.getContext("2d");x.clearRect(0,0,W,H);
 var p=r.multiFaceLandmarks&&r.multiFaceLandmarks[0];if(!p){$("st").textContent=L("未检测到人脸|No face detected|얼굴 미검출");return}
 x.fillStyle="rgba(120,230,255,.7)";p.forEach(function(q){x.fillRect(q.x*W-1,q.y*H-1,2.5,2.5)});x.fillStyle="#ff7a00";LIPS.forEach(function(i){x.beginPath();x.arc(p[i].x*W,p[i].y*H,3,0,7);x.fill()});
@@ -243,7 +250,7 @@ if(m.o>.12&&brow>.13){e="u";$("em").textContent="😮 "+L("惊讶|Surprised|놀�
 E[e]++;var T=curStep(),er=(Math.abs(m.o-T.o)/Math.max(T.o,.05)+Math.abs(m.w-T.w)/T.w)/2,s=Math.max(0,Math.round(100*(1-er/D.tol)));if(ml<.02&&LV[cur].k!="oral")s=Math.round(s*.6);
 sm=sm*.8+s*.2;$("sc").textContent=Math.round(sm);
 if(!demoing){sum+=sm;cnt++;if(sm>=75){hold++;if(hold>=10){hold=0;adv()}}else hold=Math.max(0,hold-1)}
-$("hint").innerHTML="<b>"+(m.o<T.o-.03?L("嘴巴再张大一点|Open wider|입을 더 크게"):m.o>T.o+.04?L("嘴巴小一点|Open less|입을 조금 작게"):m.w<T.w-.04?L("嘴角再向两边拉|Widen lips|입꼬리를 옆으로"):m.w>T.w+.04?L("嘴唇再收圆一点|Round lips|입술을 더 동그랗게"):L("很棒！保持住|Great! Hold it|잘했어요! 유지"))+"</b>";
+window.fbTick&&fbTick();$("hint").innerHTML="<b>"+(m.o<T.o-.03?L("嘴巴再张大一点|Open wider|입을 더 크게"):m.o>T.o+.04?L("嘴巴小一点|Open less|입을 조금 작게"):m.w<T.w-.04?L("嘴角再向两边拉|Widen lips|입꼬리를 옆으로"):m.w>T.w+.04?L("嘴唇再收圆一点|Round lips|입술을 더 동그랗게"):L("很棒！保持住|Great! Hold it|잘했어요! 유지"))+"</b>";
 $("st").textContent=L("张口 |Open |벌림 ")+m.o.toFixed(3)+" · "+L("宽度 |Width |너비 ")+m.w.toFixed(3)+" · "+L("发声 |Voice |발성 ")+(ml>.02?"✔":"–")}
 /* ================= 完成训练 / 自动升降级 ================= */
 $("fin").onclick=function(){if(!cnt){toast(L("请先开启摄像头并完成口型练习|Start the camera and practice first|카메라를 켜고 먼저 연습하세요"));return}
@@ -298,4 +305,84 @@ $("sl").innerHTML="<tr><th>"+L("儿童|Child|아동")+"</th><th>"+L("年龄|Age|
 function refresh(){rxRender();renderCt();renderLad();renderLv();renderInfo();renderLib();chart();slp();goLabel()}
 function renderAll(){refresh();asmt();ck();qac();voiceStatus()}
 applyLang();init3d();
+</script>
+<script>
+/* ===== 增量扩展（语音反馈 / 自动接续 / 奖励 / 报告 / 模式 / 录音 / 自定义内容） ===== */
+(function(){
+if(!D.gm)D.gm={p:0,s:0,h:[]};if(!D.ma)D.ma={os:0,ob:0,wn:0,ww:0};if(!D.cu)D.cu=[];if(!D.mode)D.mode="p";if(!D.rv)D.rv="p";
+var FT={great:"发音很好|Great pronunciation|발음이 아주 좋아요",adj:"需要调整|Needs a little adjusting|조금만 더 조정해 봐요",bad:"不对哦，再试一次|Not quite, try again|아니에요, 다시 해 봐요",done:"完成啦，真棒|All done, well done|완료! 정말 잘했어요",next:"进入下一关|Moving to the next level|다음 단계로 가요",then:"很好！接下来|Good! Next|좋아요! 다음은"};
+var lastFb=0,mr=null,recOn=false,RC=[],qt=0;
+try{RC=JSON.parse(localStorage.getItem("qy_rec"))||[]}catch(e){}
+/* —— 训练库扩充（追加到末尾，不改变已有关卡序号） —— */
+mk(2,2,"redup","词语：奶奶|Word: Grandma|단어: 할머니","cv","奶奶|Grandma|할머니",[["奶 nǎi|Gran|할",P.MA],["奶 nai|ma|머니",P.MA]]);
+mk(2,2,"redup","词语：宝宝|Word: Baby|단어: 아기","cv","宝宝|Baby|아기",[["宝 bǎo|Ba|아",P.MA],["宝 bao|by|기",P.EE]]);
+mk(4,2,"word","词语：小猫|Word: kitty|단어: 고양이","word","小猫|Kitty|고양이",[["小 xiǎo|Kit|고",P.XI],["猫 māo|ty|양이",P.MA]]);
+function addCu(t){var ch=Array.from(t);mk(4,ch.length>2?3:2,"word","自定义："+t+"|Custom: "+t+"|사용자: "+t,"word",t+"|"+t+"|"+t,ch.map(function(c){return[c+"|"+c+"|"+c,[.10,.34]]}))}
+D.cu.forEach(addCu);
+/* —— 注入界面（追加到现有模块内部） —— */
+$("vs").insertAdjacentHTML("afterend",'<div id=gm class=gm></div><div id=tb class=chips></div><div id=rcl class=rec2></div>');
+$("lib").insertAdjacentHTML("beforeend",'<div id=cu style="margin-top:14px;border-top:2px dashed #e3d5ff;padding-top:10px"><h3 class="lt t" style="font-size:17px">自定义练习内容|Custom practice words|사용자 지정 연습 내용</h3><div class=row><input id=cui maxlength=6 style="flex:1"><button class="btn gh t" id=cua>添加|Add|추가</button></div><small class=t>最多6个字，逐字练习，口型使用通用标准。|Up to 6 characters, practiced one by one with a generic mouth target.|최대 6글자, 글자별 연습(범용 입모양 기준).</small></div>');
+$("ar").insertAdjacentHTML("afterend",'<div class=chips style="margin-top:8px"><button class=t data-x=rp>生成测评报告|Generate report|보고서 생성</button><button class=t data-x=rv>家长版 / 治疗师版|Parent / Therapist view|보호자 / 치료사 보기</button><button class=t data-x=pdf>导出 PDF|Export PDF|PDF 내보내기</button></div><div id=rp></div>');
+document.body.insertAdjacentHTML("beforeend","<div id=rpPrint></div>");
+/* —— 安静模式：包装 speak —— */
+var _sp=speak;speak=function(t,o){if(D.q){if(Date.now()-qt>4000){qt=Date.now();toast(L("安静模式中，已静音|Quiet mode: sound is off|조용 모드: 소리 꺼짐"))}return false}return _sp(t,o)};
+/* —— 语音反馈 —— */
+function fb(k,ex){if(D.fo||D.q)return;lastFb=Date.now();speak(L(FT[k])+(ex||""),{rate:.8})}
+window.fbTick=function(){if(demoing||!run)return;var T=curStep();
+if(m.o<T.o-.03)D.ma.os++;else if(m.o>T.o+.04)D.ma.ob++;if(m.w<T.w-.04)D.ma.wn++;else if(m.w>T.w+.04)D.ma.ww++;
+if(D.fo||D.q||talking||Date.now()-lastFb<4500)return;var s=Math.round(sm),v=LV[cur];
+if(s>=75){if(hold>=4)fb("great")}else if(s>=45)fb("adj");else if(cnt>15)fb("bad",v.st>=1&&v.s.length>1?" · "+stepTxt(v,si):"")};
+/* 词语/连贯训练：上一字达标 → 语音提示并自动进入下一字；单音（阶段1）不受影响 */
+window.fbAdv=function(){var v=LV[cur];if(v.st<1||D.fo)return;lastFb=Date.now();var t=L(FT.then)+" "+stepTxt(v,si);if(D.q)toast(t);else speak(t,{rate:.75})};
+window.fbDone=function(){if(D.fo)return;if(D.q)toast(L(FT.done));else fb("done")};
+/* —— 游戏化奖励：包装“完成本次训练”，写入同一份得分记录 —— */
+var _fin=$("fin").onclick;
+$("fin").onclick=function(){var l0=D.s[D.s.length-1],c0=cur;_fin();var x=D.s[D.s.length-1];if(!x||x===l0)return;
+var st=x.v>=90?3:x.v>=75?2:x.v>=50?1:0,p=x.v+st*10;x.st=st;x.p=p;D.gm.p+=p;D.gm.s+=st;D.gm.h.push({t:Date.now(),n:LV[c0].n,v:x.v,s:st,p:p});if(D.gm.h.length>30)D.gm.h.shift();
+var t=ds(new Date());if(D.c.indexOf(t)<0)D.c.push(t);save();gmR(true);ck();slp();
+toast($("toast").textContent+" · "+"⭐".repeat(st)+" +"+p);
+if(!D.fo&&!D.q)fb(st?"done":"adj",cur!==c0?"。"+L(FT.next):"");};
+function gmR(an){var g=D.gm,pr=g.p%100,h='<div class=gmh><span>⭐ <b class="'+(an?"pop":"")+'">'+g.s+'</b></span><span><b>'+g.p+'</b> '+L("积分|pts|점")+'</span><span>Lv.'+(Math.floor(g.p/100)+1)+'</span></div><div class=gmb><i style="width:'+pr+'%"></i></div><small>'+L("距下一级还差 |To next level: |다음 레벨까지 ")+(100-pr)+L(" 分| pts| 점")+' · '+L("今日打卡 |Today: |오늘 체크인 ")+(D.c.indexOf(ds(new Date()))>-1?"✅":"⬜")+'</small>';
+var hh=g.h.slice(-4).reverse();h+='<ul class=gmr>'+(hh.length?hh.map(function(x){var d=new Date(x.t);return"<li>"+(d.getMonth()+1)+"/"+d.getDate()+" · "+L(x.n)+" · "+x.v+" · "+"⭐".repeat(x.s)+" +"+x.p+"</li>"}).join(""):"<li>"+L("完成训练后这里会出现打卡记录|Check-in records appear after you finish a session|훈련을 마치면 기록이 표시돼요")+"</li>")+"</ul>";
+$("gm").innerHTML=h;if(an){var b=$("gm").querySelector(".gmb i");b.style.width="0";requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.width=pr+"%"})})}}
+/* —— 工具条：安静 / 语音反馈 / 儿童·家长模式 / 录音 —— */
+function tbR(){$("tb").innerHTML='<button class="'+(D.q?"on":"")+'" data-x=q>'+L("安静模式|Quiet mode|조용 모드")+'</button><button class="'+(D.fo?"":"on")+'" data-x=fo>'+L("语音反馈|Voice feedback|음성 피드백")+'</button><button class="'+(D.mode=="c"?"on":"")+'" data-x=md>'+(D.mode=="c"?L("儿童模式|Child mode|아이 모드"):L("家长模式|Parent mode|보호자 모드"))+'</button><button class="'+(recOn?"on":"")+'" data-x=rec>'+(recOn?L("■ 停止录音|■ Stop|■ 녹음 중지"):L("录音|Record|녹음"))+'</button>';
+$("rcl").innerHTML=RC.map(function(r){var d=new Date(r.t);return"<small>"+(d.getMonth()+1)+"/"+d.getDate()+" · "+L(r.n)+"</small><audio controls src='"+r.u+"'></audio>"}).join("")}
+function modeR(){document.body.classList.toggle("child",D.mode=="c");document.body.classList.toggle("q",!!D.q);[$("cv").parentNode,$("as").parentNode,$("qc").parentNode,$("sl").parentNode.parentNode,$("rxc")].forEach(function(e){e.classList.add("pv")})}
+function recT(){if(recOn&&mr){mr.stop();return}
+if(!navigator.mediaDevices||!window.MediaRecorder){toast(L("此浏览器不支持录音|Recording is not supported here|이 브라우저는 녹음을 지원하지 않아요"));return}
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){var ch=[];mr=new MediaRecorder(s);mr.ondataavailable=function(e){e.data&&e.data.size&&ch.push(e.data)};
+mr.onstop=function(){recOn=false;s.getTracks().forEach(function(t){t.stop()});var f=new FileReader();f.onload=function(){RC.unshift({t:Date.now(),n:LV[cur].n,u:f.result});RC=RC.slice(0,3);try{localStorage.setItem("qy_rec",JSON.stringify(RC))}catch(e){RC=RC.slice(0,1);try{localStorage.setItem("qy_rec",JSON.stringify(RC))}catch(e2){}}tbR()};f.readAsDataURL(new Blob(ch,{type:mr.mimeType||"audio/webm"}));tbR()};
+mr.start();recOn=true;tbR();setTimeout(function(){mr&&mr.state=="recording"&&mr.stop()},8000)}).catch(function(e){toast(L("无法录音：|Cannot record: |녹음 실패: ")+e.message)})}
+/* —— 测评报告：家长版 / 治疗师版 / 薄弱项 / 口型分析 / 个性化处方 —— */
+var _sub=$("sub").onclick;$("sub").onclick=function(){_sub();D.qa=AQ.map(function(q,i){return+window["_q"+i]||0});save();if($("rp").dataset.on)rpR()};
+function repHtml(){var rl=real(),n=rl.length,by={},th=D.rv=="t",ma=D.ma,r=rxCalc(),h="",tot=ma.os+ma.ob+ma.wn+ma.ww;
+rl.forEach(function(x){(by[x.l]=by[x.l]||[]).push(x.v)});
+var lv=Object.keys(by).map(function(k){var a=by[k];return{l:+k,a:Math.round(a.reduce(function(s,v){return s+v},0)/a.length),b:Math.max.apply(null,a),n:a.length}}).sort(function(x,y){return x.a-y.a}),wk=lv.filter(function(x){return x.a<70}).slice(0,3),
+avg=n?Math.round(rl.reduce(function(t,x){return t+x.v},0)/n):null,
+MS=[["os","张口偏小，训练时再张大一点|Mouth opens too little: open wider|입이 덜 벌어져요: 더 크게"],["ob","张口偏大，注意收小|Mouth opens too wide: close a little|입이 너무 커요: 조금 줄이기"],["wn","嘴角拉得不够，多练“衣”的微笑口型|Lips not wide enough: practice the smile shape /i/|입꼬리가 덜 벌어져요: ‘이’ 연습"],["ww","嘴唇不够圆，多练“乌”“哦”|Lips not round enough: practice /u/ and /o/|입술이 덜 동그래요: ‘우’‘오’ 연습"]].sort(function(a,b){return ma[b[0]]-ma[a[0]]})[0];
+h+="<p><b>"+(D.n||L("本机儿童|This device|이 기기 아동"))+"</b> · "+L("年龄 |Age |나이 ")+(D.g||"–")+" · "+new Date().toLocaleDateString()+" · "+L(th?"治疗师版|Therapist view|치료사용":"家长版|Parent view|보호자용")+"</p>";
+h+="<h3>"+L("测评|Assessment|평가")+"</h3>";
+if(D.a==null)h+="<p>"+L("尚未提交测评，请先填写上方问卷。|Not submitted yet, please fill in the questionnaire above.|아직 제출 전입니다. 위 설문을 작성하세요.")+"</p>";
+else{h+="<p>"+L("得分 |Score |점수 ")+D.a+"/12</p>";var wq=(D.qa||[]).map(function(a,i){return a?[AQ[i],a]:null}).filter(Boolean);h+=wq.length?"<ul>"+wq.map(function(x){return"<li>"+L(x[0])+"："+(x[1]==1?L("有时|Sometimes|가끔"):L("很少|Rarely|거의 안 함"))+"</li>"}).join("")+"</ul>":"<p class=ok2>"+L("各项表现良好|All items look good|모든 항목 양호")+"</p>"}
+h+="<h3>"+L("训练概况|Training summary|훈련 요약")+"</h3><p>"+L("训练 |Sessions: |훈련 ")+n+" · "+L("均分 |Avg: |평균 ")+(avg===null?"–":avg)+" · ⭐ "+D.gm.s+" · "+D.gm.p+L(" 积分| pts| 점")+" · "+L("打卡 |Check-ins: |체크인 ")+D.c.length+L(" 天| days| 일")+"</p>";
+h+="<h3>"+L("薄弱项|Weak areas|취약 항목")+"</h3>"+(wk.length?"<ul>"+wk.map(function(x){return"<li>"+L(LV[x.l].n)+" · "+L("均分 |Avg |평균 ")+x.a+"</li>"}).join("")+"</ul>":"<p>"+L("暂无明显薄弱项（或训练次数不足）|No clear weak areas yet (or too few sessions)|뚜렷한 취약 항목 없음(또는 횟수 부족)")+"</p>");
+h+="<h3>"+L("口型分析|Mouth-shape analysis|입모양 분석")+"</h3><p>"+(tot>60?L(MS[1]):L("数据不足，请先开启摄像头训练|Not enough data, please train with the camera first|데이터 부족: 카메라 훈련을 먼저 하세요"))+"</p>";
+h+="<h3>"+L("个性化处方|Personalized plan|맞춤 처방")+"</h3><p>"+L(CAT[LV[r.l].c].n)+" · "+L(LV[r.l].n)+"<br>"+L(DOSE[r.dose])+" · "+tolL(r.tol)+(tot>60?"<br>"+L(MS[1]):"")+"</p>";
+if(th){h+="<h3>"+L("各关成绩|Per-level scores|단계별 점수")+"</h3><div style='overflow:auto'><table><tr><th>"+L("关卡|Level|단계")+"</th><th>"+L("次数|Runs|횟수")+"</th><th>"+L("均分|Avg|평균")+"</th><th>"+L("最高|Best|최고")+"</th></tr>"+lv.map(function(x){return"<tr><td>"+L(LV[x.l].n)+"</td><td>"+x.n+"</td><td>"+x.a+"</td><td>"+x.b+"</td></tr>"}).join("")+"</table></div>";
+h+="<p class=mut>"+L("情绪偏低的训练次数：|Low-mood sessions: |정서 저하 횟수: ")+rl.filter(function(x){return x.m==1}).length+" · "+L("口型偏差计数 张口小/大、嘴角窄/宽：|Deviation counts open small/large, narrow/wide: |편차 횟수 작음/큼, 좁음/넓음: ")+ma.os+"/"+ma.ob+", "+ma.wn+"/"+ma.ww+"</p>"}
+return h+"<p class=mut>"+L("启发式估计，不能替代专业诊断。|Heuristic estimate; not a clinical diagnosis.|추정치이며 전문 진단을 대체하지 않습니다.")+"</p>"}
+function rpR(){$("rp").dataset.on=1;$("rp").innerHTML=repHtml()}
+function pdf(){rpR();$("rpPrint").innerHTML="<h2>"+L("启音 AI 康复报告|Qiyin AI Rehab Report|启音 AI 재활 보고서")+"</h2>"+$("rp").innerHTML;setTimeout(function(){window.print()},80)}
+/* —— 事件 —— */
+document.addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(!b)return;var x=b.dataset.x;
+if(x=="q"){D.q=!D.q;if(D.q)stopSpeech();modeR()}else if(x=="fo")D.fo=!D.fo;else if(x=="md"){D.mode=D.mode=="c"?"p":"c";modeR()}else if(x=="rec"){recT();return}
+else if(x=="rp"){rpR();return}else if(x=="rv"){D.rv=D.rv=="t"?"p":"t";rpR()}else if(x=="pdf"){pdf();return}
+save();tbR()});
+$("cua").onclick=function(){var t=$("cui").value.trim();if(!/^[\u4e00-\u9fffA-Za-z\uAC00-\uD7A3]{1,6}$/.test(t)){toast(L("请输入1–6个字（文字或字母）|Enter 1–6 characters|1~6글자를 입력하세요"));return}
+D.cu.push(t);addCu(t);save();$("cui").value="";pick(LV.length-1);toast("✅ "+L("已添加自定义内容|Custom content added|사용자 지정 내용 추가됨")+"："+t)};
+/* —— 接入总渲染 —— */
+var _ra=renderAll;renderAll=function(){_ra();$("cui").placeholder=L("输入词语，如：奶茶|Type a word, e.g. cat|단어 입력 예: 고양이");tbR();gmR();modeR();if($("rp").dataset.on)rpR()};
+applyLang();
+})();
 </script></body></html>
