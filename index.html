@@ -63,6 +63,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 .sbar{display:grid;grid-template-columns:96px 1fr 30px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.sbar .gmb{margin:0}
 .er{display:inline-block;background:#e8faf8;color:#0a8f8a;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:13px}.er.om{background:#ffe3f2;color:#d6338a}.er.su{background:#fff1dc;color:#b86a00}
 #pop{display:none;position:fixed;inset:0;background:rgba(58,47,74,.45);z-index:120;align-items:center;justify-content:center;padding:16px}#pop .pb{background:#fff;border-radius:22px;padding:22px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 40px #0004;animation:pop .5s ease}#pop .btn{min-width:96px}
+.btn.on{background:#0abab5;color:#fff;border-color:#0abab5;box-shadow:0 3px 0 #078a86}
 </style></head><body>
 <header><div><h1>启音 AI <span class=t>儿童言语康复平台|Children's Speech Rehab Platform|아동 언어재활 플랫폼</span></h1>
 <p class=t>数字疗法竞赛项目 · 原型|Digital therapeutics competition prototype|디지털 치료제 대회 프로토타입</p></div>
@@ -558,7 +559,7 @@ h+="<div style='margin-top:6px'>"+(s.er.length?s.er.map(function(e){return"<span
 else h="<p class=mut>"+L("跟读一次后显示四项分项得分和错误类型。|Sub-scores and error types appear after one repeat.|따라 읽으면 세부 점수와 오류 유형이 표시돼요.")+"</p>";el.innerHTML=h}
 function subFull(){$("sub4").innerHTML="<b>"+L("AI 分项反馈|AI detailed feedback|AI 세부 피드백")+"</b><div id=sbb></div><div class=chips style='margin-top:8px'><button data-e=s1>"+L("标准音|Standard|표준음")+"</button><button data-e=s2>"+L("慢速示范|Slow model|느린 시범")+"</button><button data-e=s3>"+L("我的录音|My recording|내 녹음")+"</button><button data-e=cmp>"+L("对比播放|Compare|비교 재생")+"</button></div>"+(LP.aud()?"<audio controls src='"+LP.aud()+"' style='width:100%'></audio>":"")+"<small class=mut>"+L("分项为基于口型与音量的启发式估计。|Sub-scores are heuristic estimates from mouth shape and voice level.|세부 점수는 입모양과 음량에 기반한 추정치입니다.")+"</small>";subLive()}
 function std(slow){var v=LV[cur];if(slow)v.s.forEach(function(s,i){speak(stepTxt(v,i),{rate:.45,pitch:1.05,q:i>0})});else speak(clean(L(v.say)),{rate:.8})}
-function mine(){var a=LP.aud();if(!a){toast(L("请先完成一次跟读录音|Record a repeat first|먼저 따라 읽기를 녹음하세요"));return false}try{new Audio(a).play()}catch(e){}return true}
+function mine(){var a=LP.aud();if(!a){toast(L("请先完成一次跟读录音|Record a repeat first|먼저 따라 읽기를 녹음하세요"));return false}recT2(true);return true}
 function cmp(){if(!LP.aud()){mine();return}std(false);var t=0,iv=setInterval(function(){t+=300;if(!talking||t>12000){clearInterval(iv);mine()}},300)}
 /* 完成训练：写入分项与错误类型（同一条得分记录） */
 var _f3=$("fin").onclick;$("fin").onclick=function(){var l0=D.s[D.s.length-1],c0=cur,sn=M3;_f3();var x=D.s[D.s.length-1];if(!x||x===l0)return;
@@ -570,7 +571,7 @@ else if(x=="mo"){mop=!mop;refresh()}
 else if(x=="dn"){k>0?pick(p[k-1]):toast(L("已是最低关卡|Already at the lowest level|가장 낮은 단계예요"))}
 else if(x=="up"){if(k>=0&&k<p.length-1){D.pl=Math.max(D.pl||0,k+1);save();pick(p[k+1]);toast("🔓 "+L("已手动解锁并进入下一关|Unlocked manually, moved up|수동으로 열고 이동"))}else toast(L("已是最高关卡|Already at the top|가장 높은 단계예요"))}
 else if(x=="tol"){D.tm=+b.dataset.v;D.tol=D.tm;save();refresh()}else if(x=="tauto"){D.tm=null;save();refresh()}
-else if(x=="s1")std(false);else if(x=="s2")std(true);else if(x=="s3")mine();else if(x=="cmp")cmp()});
+else if(x=="s1")demoT("s1");else if(x=="s2")demoT("s2");else if(x=="s3")recT2();else if(x=="cmp")cmp()});
 var _rf3=refresh;refresh=function(){_rf3();mapExtra();evR();subFull()};
 applyLang();
 })();
@@ -618,5 +619,30 @@ if(b.dataset.n){b.dataset.n=="p"?prevStep():nextStep();return}
 $("pop").style.display="none";if(b.dataset.p=="y"){var n=LP.nextP();if(n!=null){pick(n);$("trn").scrollIntoView({behavior:"smooth",block:"start"});toast("➡ "+L("已进入下一关：|Next level: |다음 단계: ")+L(LV[n].n))}}});
 var _ri=renderInfo;renderInfo=function(){_ri();navR()};
 applyLang();
+})();
+</script>
+<script>
+/* ===== 标准音/慢速示范 与 我的录音：可随时播放/暂停 ===== */
+(function(){
+var LP=window.LP,SSo=window.speechSynthesis,mode=null,ua=null,ub="";
+$("rd").insertAdjacentHTML("afterend","<button class='btn gh' data-e=s2></button><button class='btn gh' data-e=s3></button>");
+function stopTTS(){mode=null;if(SSo)try{SSo.cancel();if(SSo.paused)SSo.resume()}catch(e){}}
+function pauseUser(){if(ua&&!ua.paused)ua.pause()}
+window.demoT=function(m){if(!SSo){toast(L("此浏览器不支持语音朗读|Speech is not supported here|이 브라우저는 음성 읽기를 지원하지 않아요"));return}
+if(mode==m&&SSo.paused){SSo.resume();return}
+if(mode==m&&SSo.speaking){SSo.pause();return}
+pauseUser();document.querySelectorAll("audio").forEach(function(a){a.pause()});stopTTS();mode=m;var v=LV[cur];
+if(m=="s2")v.s.forEach(function(s,i){speak(stepTxt(v,i),{rate:.45,pitch:1.05,q:i>0})});else speak(clean(L(v.say)),{rate:.8})};
+window.recT2=function(f){var a=LP.aud();if(!a){toast(L("请先完成一次跟读录音|Record a repeat first|먼저 따라 읽기를 녹음하세요"));return}
+if(!ua||ub!==a){pauseUser();ua=new Audio(a);ub=a}
+if(ua.paused){stopTTS();document.querySelectorAll("audio").forEach(function(x){x.pause()});var p=ua.play();p&&p.catch&&p.catch(function(){})}else if(!f)ua.pause()};
+document.addEventListener("play",function(e){if(e.target&&e.target.tagName=="AUDIO"){if(ua&&e.target!==ua)ua.pause();stopTTS()}},true);
+var P1="⏸ 暂停|⏸ Pause|⏸ 일시정지",P2="▶ 继续|▶ Resume|▶ 계속";
+function upd(){var st=SSo&&mode?(SSo.paused?"r":SSo.speaking?"p":"i"):"i";
+[["s1","▶ 标准音|▶ Standard|▶ 표준음"],["s2","▶ 慢速示范|▶ Slow model|▶ 느린 시범"],["s3","▶ 我的录音|▶ My recording|▶ 내 녹음"]].forEach(function(d){var s=d[0],t=d[1],on=false;
+if(s=="s3"){if(ua&&!ua.paused&&!ua.ended){t=P1;on=true}else if(ua&&ua.currentTime>0&&!ua.ended){t=P2;on=true}}
+else if(mode==s&&st=="p"){t=P1;on=true}else if(mode==s&&st=="r"){t=P2;on=true}
+document.querySelectorAll("[data-e="+s+"]").forEach(function(b){var x=L(t);if(b.textContent!==x)b.textContent=x;b.classList.toggle("on",on)})})}
+setInterval(upd,300);upd();
 })();
 </script></body></html>
