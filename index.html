@@ -427,7 +427,7 @@ function unl(i){if(isCu(LV[i]))return true;var p=path(),k=p.indexOf(i);return k<
 function front(){var p=path();for(var k=Math.min(D.pl||0,p.length-1);k<p.length;k++)if(!passes(p[k]))return p[k];return p[p.length-1]}
 function nextP(){var p=path(),k=p.indexOf(cur);return k>=0&&k<p.length-1&&unl(p[k+1])?p[k+1]:null}
 function stars(i){var s=0;D.s.forEach(function(x){if(x.l==i&&!x.d&&(x.st||0)>s)s=x.st});return s}
-window.LP={nextP:nextP,path:path,unl:unl,front:front,passes:passes,lvOf:lvOf,isCu:isCu,stars:stars,aud:function(){return faud}};window.curLv=function(){return lvOf(LV[cur])};
+window.LP={reset:function(){FL=0;faud="";stopRec();lastCur=-1},mapLv:function(v){mapLv=v},nextP:nextP,path:path,unl:unl,front:front,passes:passes,lvOf:lvOf,isCu:isCu,stars:stars,aud:function(){return faud}};window.curLv=function(){return lvOf(LV[cur])};
 window.pathPct=function(){var p=path();return Math.round(p.filter(passes).length/p.length*100)};
 /* 锁定 / 推荐 */
 var _pk=pick;pick=function(i){if(!unl(i)){var p=path(),k=p.indexOf(i);toast("🔒 "+L("请先通过：|Pass first: |먼저 통과: ")+L(LV[p[k-1]].n)+" (≥"+TG+")");return}FL=0;faud="";stopRec();_pk(i)};
@@ -528,7 +528,7 @@ var _rx3=rxCalc;rxCalc=function(){var r=_rx3(),p=LP.path(),k=p.indexOf(cur),s=re
 hi=s.length==2&&s.every(function(x){return x.v>=85&&(x.ok===undefined||x.ok)}),lo=s.length==2&&s.every(function(x){return x.v<60});
 r.up=hi;r.dn=lo&&!hi;r.tol=D.tm||(r.up?.45:r.dn?.8:.6);r.dose=r.up?2:r.dn?0:1;
 if(r.dn)r.l=k>0?p[k-1]:cur;else if(hi||LP.passes(cur)){var f=LP.front();r.l=LP.unl(f)?f:cur}else r.l=cur;return r};
-function mapExtra(){var h="<p class=mut>"+L("自适应：连续 2 次 ≥85 分自动进阶；连续 2 次 <60 分退回复习关卡。|Adaptive: two sessions ≥85 in a row level up; two <60 send you back to review.|적응형: 연속 2회 85점 이상이면 승급, 60점 미만이면 복습 단계로 이동.")+"</p><div class='chips pv'><button data-e=mo class='"+(mop?"on":"")+"'>"+L("家长 / 老师：手动调整难度|Parent / teacher: adjust difficulty|보호자·교사: 난이도 조정")+"</button></div>";
+function mapExtra(){var h="<p class=mut>"+L("自适应：连续 2 次 ≥85 分自动进阶；连续 2 次 <60 分退回复习关卡。|Adaptive: two sessions ≥85 in a row level up; two <60 send you back to review.|적응형: 연속 2회 85점 이상이면 승급, 60점 미만이면 복습 단계로 이동.")+"</p><div class='chips pv'><button data-e=mo class='"+(mop?"on":"")+"'>"+L("家长 / 老师：手动调整难度|Parent / teacher: adjust difficulty|보호자·교사: 난이도 조정")+"</button><button data-e=rst>"+L("重置关卡|Reset levels|단계 초기화")+"</button></div>";
 if(mop)h+="<div class='gm pv'><div class=chips><button data-e=dn>"+L("◀ 降一关|◀ Level down|◀ 한 단계 낮춤")+"</button><button data-e=up>"+L("升一关 ▶（越级解锁）|Level up ▶ (unlock)|한 단계 높임 ▶ (해제)")+"</button></div><div class=chips>"+[[.8,"较宽松|Easier|완화"],[.6,"标准|Standard|표준"],[.45,"较严格|Stricter|엄격"]].map(function(t){return"<button data-e=tol data-v="+t[0]+" class='"+(D.tm==t[0]?"on":"")+"'>"+L(t[1])+"</button>"}).join("")+"<button data-e=tauto class='"+(D.tm?"":"on")+"'>"+L("自动|Auto|자동")+"</button></div></div>";
 $("map").insertAdjacentHTML("beforeend",h)}
 /* ---------- 3. AI 分项反馈：准确度 / 清晰度 / 流利度 / 节奏 + 错误类型 ---------- */
@@ -571,7 +571,8 @@ else if(x=="mo"){mop=!mop;refresh()}
 else if(x=="dn"){k>0?pick(p[k-1]):toast(L("已是最低关卡|Already at the lowest level|가장 낮은 단계예요"))}
 else if(x=="up"){if(k>=0&&k<p.length-1){D.pl=Math.max(D.pl||0,k+1);save();pick(p[k+1]);toast("🔓 "+L("已手动解锁并进入下一关|Unlocked manually, moved up|수동으로 열고 이동"))}else toast(L("已是最高关卡|Already at the top|가장 높은 단계예요"))}
 else if(x=="tol"){D.tm=+b.dataset.v;D.tol=D.tm;save();refresh()}else if(x=="tauto"){D.tm=null;save();refresh()}
-else if(x=="s1")demoT("s1");else if(x=="s2")demoT("s2");else if(x=="s3")recT2();else if(x=="cmp")cmp()});
+else if(x=="s1")demoT("s1");else if(x=="s2")demoT("s2");else if(x=="s3")recT2();else if(x=="cmp")cmp();else if(x=="rst")window.resetAll&&resetAll()});
+window.ext3Reset=function(){LAST=null;resetM()};
 var _rf3=refresh;refresh=function(){_rf3();mapExtra();evR();subFull()};
 applyLang();
 })();
@@ -644,5 +645,20 @@ if(s=="s3"){if(ua&&!ua.paused&&!ua.ended){t=P1;on=true}else if(ua&&ua.currentTim
 else if(mode==s&&st=="p"){t=P1;on=true}else if(mode==s&&st=="r"){t=P2;on=true}
 document.querySelectorAll("[data-e="+s+"]").forEach(function(b){var x=L(t);if(b.textContent!==x)b.textContent=x;b.classList.toggle("on",on)})})}
 setInterval(upd,300);upd();
+})();
+</script>
+<script>
+/* ===== 重置关卡 ===== */
+(function(){
+var LP=window.LP;
+window.resetAll=function(){$("pop").innerHTML="<div class=pb><div style='font-size:30px'>↺</div><h3 style='margin:6px 0;color:#d6338a'>"+L("重置关卡|Reset levels|단계 초기화")+"</h3><p>"+L("所有关卡将恢复为未解锁，分数、星星和积分清零，回到初始训练页面。确定重置吗？|All levels will be locked again and scores, stars and points cleared. Reset now?|모든 단계가 잠기고 점수·별·포인트가 초기화됩니다. 초기화할까요?")+"</p><button class='btn' data-r=y>"+L("确定重置|Reset|초기화")+"</button><button class='btn gh' data-r=n>"+L("取消|Cancel|취소")+"</button></div>";$("pop").style.display="flex"};
+window.doReset=function(){demoStop();stopSpeech();
+D.s=[{v:48,l:4,d:1},{v:55,l:4,d:1},{v:58,l:4,d:1},{v:66,l:4,d:1},{v:70,l:4,d:1}];D.gm={p:0,s:0,h:[]};D.pl=0;D.ma={os:0,ob:0,wn:0,ww:0};D.er={om:0,su:0,di:0};D.dm=null;D.qa=null;D.qb=[0,0,0,0];D.a=null;D.tm=null;D.tol=.6;D.dose=1;
+for(var i=0;i<6;i++)delete window["_q"+i];
+LP.reset();LP.mapLv(1);window.ext3Reset&&ext3Reset();
+cur=LP.front();D.cur=cur;si=0;resetSess();E={h:0,n:0,s:0,u:0};sm=0;$("sc").textContent="0";
+$("ar").textContent="";$("rp").innerHTML="";delete $("rp").dataset.on;
+save();$("pop").style.display="none";asmt();refresh();ck();toast("↺ "+L("已重置：所有关卡恢复未解锁，分数清零|Reset: all levels locked, scores cleared|초기화 완료: 모든 단계 잠금, 점수 초기화"));$("trn").scrollIntoView({behavior:"smooth",block:"start"})};
+document.addEventListener("click",function(e){var b=e.target.closest("[data-r]");if(!b)return;if(b.dataset.r=="y")doReset();else $("pop").style.display="none"});
 })();
 </script></body></html>
