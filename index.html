@@ -62,6 +62,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 @keyframes npl{0%,100%{box-shadow:0 0 0 0 #ff8fc788}50%{box-shadow:0 0 0 8px #ff8fc700}}
 .sbar{display:grid;grid-template-columns:96px 1fr 30px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.sbar .gmb{margin:0}
 .er{display:inline-block;background:#e8faf8;color:#0a8f8a;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:13px}.er.om{background:#ffe3f2;color:#d6338a}.er.su{background:#fff1dc;color:#b86a00}
+#pop{display:none;position:fixed;inset:0;background:rgba(58,47,74,.45);z-index:120;align-items:center;justify-content:center;padding:16px}#pop .pb{background:#fff;border-radius:22px;padding:22px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 40px #0004;animation:pop .5s ease}#pop .btn{min-width:96px}
 </style></head><body>
 <header><div><h1>启音 AI <span class=t>儿童言语康复平台|Children's Speech Rehab Platform|아동 언어재활 플랫폼</span></h1>
 <p class=t>数字疗法竞赛项目 · 原型|Digital therapeutics competition prototype|디지털 치료제 대회 프로토타입</p></div>
@@ -352,18 +353,18 @@ var _sp=speak;speak=function(t,o){if(D.q){if(Date.now()-qt>4000){qt=Date.now();t
 function fb(k,ex){if(D.fo||D.q)return;lastFb=Date.now();speak(L(FT[k])+(ex||""),{rate:.8})}
 window.fbTick=function(){if(demoing||!run)return;var T=curStep();
 if(m.o<T.o-.03)D.ma.os++;else if(m.o>T.o+.04)D.ma.ob++;if(m.w<T.w-.04)D.ma.wn++;else if(m.w>T.w+.04)D.ma.ww++;
-if(D.fo||D.q||talking||Date.now()-lastFb<4500)return;var s=Math.round(sm),v=LV[cur];
+return;var s=Math.round(sm),v=LV[cur];
 if(s>=60){if(hold>=3)fb("great")}else if(s>=35)fb("adj","，"+($("hint").textContent||""));else if(cnt>15)fb("bad",v.st>=1&&v.s.length>1?" · "+stepTxt(v,si):"")};
 /* 词语/连贯训练：上一字达标 → 语音提示并自动进入下一字；单音（阶段1）不受影响 */
-window.fbAdv=function(){var v=LV[cur];if(v.st<1||D.fo)return;lastFb=Date.now();var t=L(FT.then)+" "+stepTxt(v,si);if(D.q)toast(t);else speak(t,{rate:.75})};
-window.fbDone=function(){if(D.fo)return;if(D.q)toast(L(FT.done));else fb("done")};
+window.fbAdv=function(){var v=LV[cur];return;lastFb=Date.now();var t=L(FT.then)+" "+stepTxt(v,si);if(D.q)toast(t);else speak(t,{rate:.75})};
+window.fbDone=function(){};
 /* —— 游戏化奖励：包装“完成本次训练”，写入同一份得分记录 —— */
 var _fin=$("fin").onclick;
 $("fin").onclick=function(){var l0=D.s[D.s.length-1],c0=cur;_fin();var x=D.s[D.s.length-1];if(!x||x===l0)return;
 var st=x.v>=90?3:x.v>=75?2:x.v>=50?1:0,p=x.v+st*10;x.st=st;x.p=p;D.gm.p+=p;D.gm.s+=st;D.gm.h.push({t:Date.now(),n:LV[c0].n,v:x.v,s:st,p:p});if(D.gm.h.length>30)D.gm.h.shift();
 var t=ds(new Date());if(D.c.indexOf(t)<0)D.c.push(t);save();gmR(true);ck();slp();
 toast($("toast").textContent+" · "+"⭐".repeat(st)+" +"+p);
-if(!D.fo&&!D.q)fb(st?"done":"adj",cur!==c0?"。"+L(FT.next):"");};
+};
 function gmR(an){var g=D.gm,pr=window.pathPct?pathPct():g.p%100,h='<div class=gmh><span>⭐ <b class="'+(an?"pop":"")+'">'+g.s+'</b></span><span><b>'+g.p+'</b> '+L("积分|pts|점")+'</span><span>Lv.'+(window.curLv?curLv():Math.floor(g.p/100)+1)+'</span></div><div class=gmb><i style="width:'+pr+'%"></i></div><small>'+L("关卡通关进度 |Level clear: |관문 진행 ")+pr+"%"+' · '+L("今日打卡 |Today: |오늘 체크인 ")+(D.c.indexOf(ds(new Date()))>-1?"✅":"⬜")+'</small>';
 var hh=g.h.slice(-4).reverse();h+='<ul class=gmr>'+(hh.length?hh.map(function(x){var d=new Date(x.t);return"<li>"+(d.getMonth()+1)+"/"+d.getDate()+" · "+L(x.n)+" · "+x.v+" · "+"⭐".repeat(x.s)+" +"+x.p+"</li>"}).join(""):"<li>"+L("完成训练后这里会出现打卡记录|Check-in records appear after you finish a session|훈련을 마치면 기록이 표시돼요")+"</li>")+"</ul>";
 $("gm").innerHTML=h;if(an){var b=$("gm").querySelector(".gmb i");b.style.width="0";requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.width=pr+"%"})})}}
@@ -425,7 +426,7 @@ function unl(i){if(isCu(LV[i]))return true;var p=path(),k=p.indexOf(i);return k<
 function front(){var p=path();for(var k=Math.min(D.pl||0,p.length-1);k<p.length;k++)if(!passes(p[k]))return p[k];return p[p.length-1]}
 function nextP(){var p=path(),k=p.indexOf(cur);return k>=0&&k<p.length-1&&unl(p[k+1])?p[k+1]:null}
 function stars(i){var s=0;D.s.forEach(function(x){if(x.l==i&&!x.d&&(x.st||0)>s)s=x.st});return s}
-window.LP={path:path,unl:unl,front:front,passes:passes,lvOf:lvOf,isCu:isCu,stars:stars,aud:function(){return faud}};window.curLv=function(){return lvOf(LV[cur])};
+window.LP={nextP:nextP,path:path,unl:unl,front:front,passes:passes,lvOf:lvOf,isCu:isCu,stars:stars,aud:function(){return faud}};window.curLv=function(){return lvOf(LV[cur])};
 window.pathPct=function(){var p=path();return Math.round(p.filter(passes).length/p.length*100)};
 /* 锁定 / 推荐 */
 var _pk=pick;pick=function(i){if(!unl(i)){var p=path(),k=p.indexOf(i);toast("🔒 "+L("请先通过：|Pass first: |먼저 통과: ")+L(LV[p[k-1]].n)+" (≥"+TG+")");return}FL=0;faud="";stopRec();_pk(i)};
@@ -449,10 +450,10 @@ function flowR(){var S=[L("目标说明|Goal|목표 설명"),L("示范播放|Mod
 $("flow").innerHTML="<div class=steps>"+S.map(function(s,i){return"<span class=\"sp"+(i+1==FL?" on":i+1<FL||FL==5?" ok":"")+"\" style=\"font-size:14px;min-height:34px;padding:3px 12px;cursor:default\">"+(i+1)+". "+s+"</span>"}).join("<span class=ar>→</span>")+"</div><button class=btn data-x2=fs>"+(FL==0?L("▶ 开始本关|▶ Start level|▶ 시작"):L("↻ 重新开始|↻ Restart|↻ 다시"))+"</button>"+(FL==5&&passes(cur)&&nx!=null?"<button class=\"btn alt\" data-x2=nx>"+L("下一关 ▶|Next level ▶|다음 단계 ▶")+"</button>":"")+"<span class=mut>"+M[FL]+"</span>"}
 function stopRec(){try{if(fr&&fr.state=="recording")fr.stop()}catch(e){}}
 function startRec(){var s=$("v").srcObject;if(!s||!window.MediaRecorder||!s.getAudioTracks||!s.getAudioTracks().length)return;try{fch=[];fr=new MediaRecorder(new MediaStream(s.getAudioTracks()));fr.ondataavailable=function(e){e.data&&e.data.size&&fch.push(e.data)};fr.onstop=function(){faud=URL.createObjectURL(new Blob(fch,{type:fr.mimeType||"audio/webm"}));flowR()};fr.start()}catch(e){}}
-function startFlow(){stopSpeech();demoStop(true);stopRec();faud="";FL=1;flowR();speak(L("开始训练。本关目标：|Let us start. Goal: |훈련을 시작해요. 목표: ")+clean(L(LV[cur].n)),{rate:.8});
-setTimeout(function(){if(FL==1){FL=2;flowR();if(!demoing)$("dm").click()}},2600)}
-var _de=demoEnd;demoEnd=function(){_de();if(FL==2){FL=3;flowR();if(run){FL=4;if(!D.fo&&!D.q)speak(L("开始跟读，我在听|Start repeating, I am listening|따라 읽어요, 듣고 있어요"),{q:1});startRec();flowR()}else $("go").classList.add("pulse")}};
-setInterval(function(){if(FL==3&&run){FL=4;if(!D.fo&&!D.q)speak(L("开始跟读，我在听|Start repeating, I am listening|따라 읽어요, 듣고 있어요"),{q:1});$("go").classList.remove("pulse");startRec();flowR()}},700);
+function startFlow(){stopSpeech();demoStop(true);stopRec();faud="";FL=1;flowR();
+setTimeout(function(){if(FL==1){FL=2;flowR();if(!demoing)$("dm").click()}},900)}
+var _de=demoEnd;demoEnd=function(){_de();if(FL==2){FL=3;flowR();if(run){FL=4;startRec();flowR()}else $("go").classList.add("pulse")}};
+setInterval(function(){if(FL==3&&run){FL=4;$("go").classList.remove("pulse");startRec();flowR()}},700);
 var _ri=renderInfo;renderInfo=function(){_ri();var h=document.querySelector("#info .ih");h&&h.insertAdjacentHTML("afterbegin","<span class='pill p4'>Lv."+curLv()+"</span>")};
 var _rf=refresh;refresh=function(){if(lastCur!==cur){lastCur=cur;mapLv=curLv()}_rf();mapR();lhR();flowR();decor();window.gmR&&gmR()};
 /* 完成训练：通关判定 / 解锁 / 奖励绑定 */
@@ -461,9 +462,9 @@ $("fin").onclick=function(){var l0=D.s[D.s.length-1],c0=cur,had=passes(c0),dn=fd
 var msg=$("toast").textContent,v=x.v,nw=!had&&passes(c0),nx=null,p=path(),k=p.indexOf(c0);
 if(nw){x.p=(x.p||0)+30;D.gm.p+=30;D.gm.s+=1;if(D.gm.h.length)D.gm.h[D.gm.h.length-1].p+=30;nx=k>=0&&k<p.length-1?p[k+1]:null;
 msg+=" · 🎉 "+L("通关！+30 积分|Cleared! +30 pts|통과! +30점")+(nx!=null?" · "+L("已解锁：|Unlocked: |해제: ")+L(LV[nx].n):"");
-if(!D.fo&&!D.q)speak(L("恭喜通关，已解锁下一关|Level cleared, next level unlocked|통과! 다음 단계가 열렸어요"),{q:1});flash($("map"))}
-else if(!passes(c0)){if(!D.fo&&!D.q)speak(L("这次还没达标，再试一次，加油|Not there yet, try once more, you can do it|아직이에요, 한 번 더 해 봐요"),{q:1});msg+=" · "+(v>=TG&&!dn?L("还没完成全部口型|Finish every mouth shape first|모든 입모양을 먼저 마쳐요"):L("未达标（需 ≥70 分且完成全部口型）|Not cleared (need ≥70 and all shapes)|미통과(70점 이상 + 모든 입모양)"))}
-FL=cur===c0?5:0;save();refresh();toast(msg)};
+flash($("map"))}
+else if(!passes(c0)){msg+=" · "+(v>=TG&&!dn?L("还没完成全部口型|Finish every mouth shape first|모든 입모양을 먼저 마쳐요"):L("未达标（需 ≥70 分且完成全部口型）|Not cleared (need ≥70 and all shapes)|미통과(70점 이상 + 모든 입모양)"))}
+var okNow=x.v>=TG&&x.ok;if(okNow&&cur!==c0){cur=c0;D.cur=c0;si=0;msg=msg.replace(/ · (表现稳定，已自动升级|stable — leveled up|안정적 — 자동 승급)：.*?(?= · |$)/,"")}FL=cur===c0?5:0;save();refresh();toast(msg);if(okNow&&window.popOK)popOK()};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-m],[data-x2]");if(b){if(b.dataset.m){mapLv=+b.dataset.m;mapR()}else if(b.dataset.x2=="fs")startFlow();else{var n=nextP();if(n!=null){pick(n);$("trn").scrollIntoView({behavior:"smooth",block:"start"})}}return}
 var c=e.target.closest("#map [data-a=lv]");if(c&&unl(+c.dataset.i))setTimeout(function(){$("trn").scrollIntoView({behavior:"smooth",block:"start"})},50)});
 /* 初始化：已保存的当前关若未解锁，则回到最前沿关卡 */
@@ -595,5 +596,27 @@ window.easeS=function(s0,er){var v=LV[cur],s=Math.round(100*(1-er/(D.tol*1.7)));
 if(ml<.02&&v.k!="oral")s=Math.round(s*.85);
 if(v.tp=="blow"){var air=ml>.012;if(air&&m.o<.22&&m.w<.45)s=Math.max(s,92);else if(air)s=Math.max(s,75);else if(m.o<.16&&m.w<.42)s=Math.max(s,62)}
 return Math.max(0,Math.min(100,s))};
+})();
+</script>
+<script>
+/* ===== 达标弹窗 + 上一步/下一步 ===== */
+(function(){
+var LP=window.LP;
+document.body.insertAdjacentHTML("beforeend","<div id=pop></div>");
+$("info").insertAdjacentHTML("afterend","<div id=snv class=row style='margin:8px 0'></div>");
+window.popOK=function(){var n=LP.nextP(),h="<div class=pb><div style='font-size:34px'>⭐</div><h3 style='margin:6px 0;color:#0a9a96'>"+L("太棒了！已达标|Great job! Target reached|잘했어요! 목표 달성")+"</h3>";
+if(!D.fo)speak(L("太棒了|Great job|참 잘했어요"),{rate:.85});
+if(n!=null)h+="<p>"+L("已达标，是否进入下一关？|Target reached. Go to the next level?|목표 달성! 다음 단계로 갈까요?")+"<br><small>"+L(LV[n].n)+"</small></p><button class='btn tf' data-p=y>"+L("是|Yes|예")+"</button><button class='btn gh' data-p=n>"+L("否|No|아니요")+"</button>";
+else h+="<p>"+L("已达标，已是最后一关。|Target reached; this is the last level.|목표 달성! 마지막 단계예요.")+"</p><button class='btn tf' data-p=n>OK</button>";
+$("pop").innerHTML=h+"</div>";$("pop").style.display="flex"};
+function navR(){var n=LV[cur].s.length;$("snv").innerHTML="<button class='btn gh' data-n=p>"+L("◀ 上一步|◀ Previous|◀ 이전")+"</button><b>"+L("步骤 |Step |단계 ")+(si+1)+" / "+n+"</b><button class='btn gh' data-n=n>"+L("下一步 ▶|Next ▶|다음 ▶")+"</button>"}
+function prevStep(){demoStop(true);if(si>0){goStep(si-1,false);return}var p=LP.path(),k=p.indexOf(cur);if(k>0){pick(p[k-1]);si=LV[cur].s.length-1;hold=0;renderInfo()}else toast(L("已是第一步|This is the first step|첫 단계예요"))}
+function nextStep(){demoStop(true);if(si<LV[cur].s.length-1){goStep(si+1,false);return}var nx=LP.nextP();if(nx!=null)pick(nx);else toast("🔒 "+L("完成本关并达标后解锁下一关|Pass this level to unlock the next one|이 단계를 통과하면 다음 단계가 열려요"))}
+$("sp").onclick=prevStep;$("sn").onclick=nextStep;
+document.addEventListener("click",function(e){var b=e.target.closest("[data-p],[data-n]");if(!b)return;
+if(b.dataset.n){b.dataset.n=="p"?prevStep():nextStep();return}
+$("pop").style.display="none";if(b.dataset.p=="y"){var n=LP.nextP();if(n!=null){pick(n);$("trn").scrollIntoView({behavior:"smooth",block:"start"});toast("➡ "+L("已进入下一关：|Next level: |다음 단계: ")+L(LV[n].n))}}});
+var _ri=renderInfo;renderInfo=function(){_ri();navR()};
+applyLang();
 })();
 </script></body></html>
